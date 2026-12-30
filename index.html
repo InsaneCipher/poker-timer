@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Poker timer</title>
+  <meta name="description" content="A blind timer for fast home poker games. Set the starting blind, the multiplier and the time between increases.">
+  <meta name="theme-color" content="#0d5a43">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23e8503a'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23fff' stroke-width='6' stroke-dasharray='5 8.61'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Poker timer</h1>
+    <div class="bar-actions">
+      <button class="quiet" id="sound" type="button">Sound on</button>
+      <button class="quiet" id="fullscreen" type="button">Full screen</button>
+      <button class="quiet" id="open-settings" type="button">Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="chip">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <mask id="left">
+            <circle id="sweep" cx="200" cy="200" r="172" pathLength="100" />
+          </mask>
+        </defs>
+        <circle class="chip-track" cx="200" cy="200" r="172" />
+        <g mask="url(#left)">
+          <circle class="chip-body" cx="200" cy="200" r="172" />
+          <circle class="chip-spots" cx="200" cy="200" r="172" pathLength="96" />
+        </g>
+        <circle class="chip-face" cx="200" cy="200" r="138" />
+      </svg>
+      <div class="chip-text">
+        <span id="time" role="timer">5:00</span>
+        <span id="status">Ready to start</span>
+      </div>
+    </div>
+
+    <section class="blinds" aria-label="Blinds">
+      <p id="level">Level 1</p>
+      <p id="current"><span id="small"></span><span class="slash"> / </span><span id="big"></span></p>
+      <p id="next"></p>
+      <div class="controls">
+        <button class="primary" id="toggle" type="button">Start</button>
+        <button class="secondary" id="prev" type="button">Previous level</button>
+        <button class="secondary" id="skip" type="button">Next level</button>
+      </div>
+    </section>
+  </main>
+
+  <p class="sr-only" id="announce" aria-live="assertive"></p>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="form" method="dialog">
+      <h2 id="settings-title">Settings</h2>
+
+      <div class="field">
+        <label for="start">Starting small blind</label>
+        <input id="start" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required aria-describedby="start-help">
+        <p id="start-help">The big blind is always twice this.</p>
+      </div>
+
+      <div class="field">
+        <label for="multiplier">Multiply blinds by</label>
+        <input id="multiplier" type="number" inputmode="decimal" min="1.1" max="10" step="0.05" required aria-describedby="multiplier-help">
+        <p id="multiplier-help">2 doubles them each level.</p>
+      </div>
+
+      <div class="field">
+        <label for="minutes">Minutes per level</label>
+        <input id="minutes" type="number" inputmode="decimal" min="0.5" max="120" step="0.5" required aria-describedby="minutes-help">
+        <p id="minutes-help">Time between each increase.</p>
+      </div>
+
+      <div class="preview">
+        <h3>First six levels</h3>
+        <ol id="preview"></ol>
+      </div>
+
+      <p id="midgame" hidden>New blinds apply as soon as you save. A new level time starts from the next level.</p>
+
+      <div class="form-actions">
+        <button class="save" type="submit">Save</button>
+        <button class="plain" id="cancel" type="button">Cancel</button>
+        <button class="plain" id="defaults" type="button">Use defaults</button>
+        <button class="plain" id="restart" type="button">Restart game</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

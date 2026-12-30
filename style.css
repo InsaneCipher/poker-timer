@@ -1,0 +1,268 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Each level swaps the table cloth and the chip, so a blind increase
+   is obvious from across the room. */
+:root            { --felt: #0d5a43; --chip: #e8503a; --ink: #06382a; }
+[data-felt="1"]  { --felt: #174a8c; --chip: #f5b52e; --ink: #0c2c57; }
+[data-felt="2"]  { --felt: #6a2360; --chip: #f58a6b; --ink: #42123b; }
+[data-felt="3"]  { --felt: #96281f; --chip: #f7c04a; --ink: #5a130d; }
+[data-felt="4"]  { --felt: #0f5d6e; --chip: #f2766b; --ink: #073a46; }
+[data-felt="5"]  { --felt: #33363f; --chip: #4fa3e0; --ink: #1f2128; }
+
+* { box-sizing: border-box; margin: 0; }
+
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--felt);
+  color: #fff;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  transition: background-color 600ms ease;
+}
+
+button, input { font: inherit; color: inherit; }
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+button:disabled { opacity: 0.45; cursor: default; }
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Top bar */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+}
+
+h1 { font-size: 1.25rem; font-weight: 750; font-stretch: 115%; }
+
+.bar-actions { display: flex; gap: 1.5rem; }
+
+.quiet { padding: 0; font-weight: 550; }
+.quiet:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* Table */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 6rem);
+  width: 100%;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 5vw, 5rem) clamp(1.5rem, 5vh, 4rem);
+}
+
+.chip {
+  --size: min(44vw, 100vh - 9rem, 780px);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+
+.chip svg { display: block; width: 100%; height: 100%; }
+
+.chip circle { fill: none; stroke-width: 56; }
+.chip .chip-track { stroke: #000; stroke-opacity: 0.2; }
+.chip .chip-body { stroke: var(--chip); transition: stroke 600ms ease; }
+.chip .chip-spots { stroke: #fff; stroke-dasharray: 5 7; stroke-dashoffset: 2.5; }
+.chip .chip-face { fill: #fff; stroke: none; }
+
+#sweep {
+  stroke: #fff;
+  stroke-width: 60;
+  stroke-dasharray: 100 200;
+  transform: rotate(-90deg);
+  transform-origin: 200px 200px;
+}
+
+.chip-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+#time {
+  font-size: calc(var(--size) * 0.2);
+  font-weight: 800;
+  font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+#time.long { font-size: calc(var(--size) * 0.165); }
+
+#status {
+  margin-top: 0.4em;
+  font-size: max(0.9rem, var(--size) * 0.036);
+  font-weight: 550;
+}
+
+#level { font-size: clamp(1.25rem, 2.2vw, 2.25rem); font-weight: 600; }
+
+/* --chars is the length of the blinds text, so large blinds still fit. */
+#current {
+  container-type: inline-size;
+  font-weight: 850;
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  white-space: nowrap;
+  margin: 0.1em 0 0.15em;
+}
+
+#current span { font-size: min(11rem, 26vh, 138cqi / var(--chars, 7)); }
+#current .slash { font-weight: 300; opacity: 0.75; }
+
+#next { font-size: clamp(1.25rem, 2.2vw, 2.25rem); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: clamp(1.25rem, 5vh, 3.5rem); }
+
+.primary, .secondary {
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.primary { background: #fff; color: var(--ink); min-width: 9.5rem; }
+.secondary { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55); }
+.primary:hover { background: rgb(255 255 255 / 0.88); }
+.secondary:hover:enabled { box-shadow: inset 0 0 0 2px #fff; }
+
+/* Settings */
+dialog {
+  margin: auto;
+  width: min(30rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+
+dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+
+h2 { font-size: 1.6rem; font-weight: 800; font-stretch: 112%; margin-bottom: 1rem; }
+h3 { font-size: 1rem; font-weight: 700; }
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr 8rem;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.65rem 0;
+}
+
+.field label { font-weight: 700; align-self: end; }
+.field p { grid-column: 1; align-self: start; font-size: 0.9375rem; opacity: 0.8; }
+
+.field input {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview { margin-top: 1rem; }
+
+#preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin-top: 0.4rem;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#midgame { margin-top: 1rem; font-size: 0.9375rem; }
+
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-top: 1.5rem; }
+.save { padding: 0.7rem 1.75rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; }
+.save:focus-visible { outline-color: var(--ink); }
+.plain { padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Phones and tall screens */
+@media (max-aspect-ratio: 1/1) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: clamp(1rem, 3vh, 3rem);
+    text-align: center;
+  }
+  .chip { --size: min(84vw, 100vh - 27rem, 780px); min-width: 210px; min-height: 210px; }
+  .blinds { width: 100%; }
+  .controls { justify-content: center; }
+  .controls .primary { flex: 1 0 100%; }
+  .controls .secondary { flex: 1; padding-inline: 0.5rem; white-space: nowrap; }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .chip { --size: min(80vw, 100vh - 34rem, 780px); }
+}
+
+@media (max-width: 480px) {
+  h1 { display: none; }
+  .bar-actions { width: 100%; justify-content: space-between; }
+}
+
+/* Phones on their side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .bar { padding-block: 0.25rem; }
+  main { padding-bottom: 0.75rem; }
+  .chip { --size: min(40vw, 100vh - 4.5rem); }
+  .controls { margin-top: 0.75rem; gap: 0.5rem; }
+  .primary, .secondary { padding: 0.5rem 1rem; font-size: 1rem; }
+  .primary { min-width: 6.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
